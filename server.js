@@ -7,23 +7,24 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static("public"));
 
+// In-memory storage
 let polls = [];
 
-// Create Poll
+/* ---------------- CREATE POLL ---------------- */
 app.post("/api/polls", (req, res) => {
   const { question, options } = req.body;
 
   if (!question || !options || options.length < 2) {
     return res.status(400).json({
-      message: "Invalid poll"
+      message: "Invalid poll. Need question + at least 2 options."
     });
   }
 
   const poll = {
     id: Date.now(),
     question,
-    options: options.map(option => ({
-      text: option,
+    options: options.map(opt => ({
+      text: opt,
       votes: 0
     }))
   };
@@ -33,16 +34,14 @@ app.post("/api/polls", (req, res) => {
   res.status(201).json(poll);
 });
 
-// Get All Polls
+/* ---------------- GET ALL POLLS ---------------- */
 app.get("/api/polls", (req, res) => {
   res.json(polls);
 });
 
-// Vote
+/* ---------------- VOTE ON POLL ---------------- */
 app.post("/api/polls/:id/vote", (req, res) => {
-  const poll = polls.find(
-    p => p.id == req.params.id
-  );
+  const poll = polls.find(p => p.id == req.params.id);
 
   if (!poll) {
     return res.status(404).json({
@@ -50,29 +49,28 @@ app.post("/api/polls/:id/vote", (req, res) => {
     });
   }
 
-  const { optionIndex } = req.body;
+  const index = Number(req.body.optionIndex);
 
   if (
-    optionIndex < 0 ||
-    optionIndex >= poll.options.length
+    isNaN(index) ||
+    index < 0 ||
+    index >= poll.options.length
   ) {
     return res.status(400).json({
       message: "Invalid option"
     });
   }
 
-  poll.options[optionIndex].votes++;
+  poll.options[index].votes += 1;
 
   res.json({
-    message: "Vote recorded"
+    message: "Vote recorded successfully"
   });
 });
 
-// Results
+/* ---------------- GET RESULTS ---------------- */
 app.get("/api/polls/:id/results", (req, res) => {
-  const poll = polls.find(
-    p => p.id == req.params.id
-  );
+  const poll = polls.find(p => p.id == req.params.id);
 
   if (!poll) {
     return res.status(404).json({
@@ -81,26 +79,27 @@ app.get("/api/polls/:id/results", (req, res) => {
   }
 
   const totalVotes = poll.options.reduce(
-    (sum, option) => sum + option.votes,
+    (sum, opt) => sum + opt.votes,
     0
   );
 
-  const results = poll.options.map(option => ({
-    option: option.text,
-    votes: option.votes,
+
+
+  const results = poll.options.map(opt => ({
+    option: opt.text,
+    votes: opt.votes,
     percentage:
       totalVotes === 0
         ? 0
-        : (
-            (option.votes / totalVotes) *
-            100
-          ).toFixed(2)
+        : ((opt.votes / totalVotes) * 100).toFixed(2)
   }));
 
   res.json(results);
 });
 
-app.listen(3000, () => {
-  console.log("Server running on port 3000");
-});
+/* ---------------- START SERVER ---------------- */
+const PORT = 3000;
 
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

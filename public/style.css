@@ -1,79 +1,99 @@
 body {
-  font-family: Arial, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #0b1220;
+  color: #e5e7eb;
   margin: 0;
-  padding: 0;
-  background: #0f172a;
-  color: white;
+  padding: 20px;
   text-align: center;
 }
 
-/* Header */
+/* Header (if you have h1) */
 h1 {
-  background: linear-gradient(90deg, #4f46e5, #06b6d4);
-  margin: 0;
-  padding: 20px;
   font-size: 28px;
-  letter-spacing: 1px;
+  margin-bottom: 5px;
+  color: #ffffff;
 }
 
-/* Input box area */
+p {
+  opacity: 0.7;
+  margin-top: 0;
+}
+
+/* Input fields */
 input {
   display: block;
   margin: 10px auto;
   padding: 12px;
-  width: 260px;
+  width: 280px;
   border-radius: 10px;
-  border: none;
+  border: 1px solid #1f2937;
+  background: #111827;
+  color: white;
   outline: none;
 }
 
-/* Create button */
+input:focus {
+  border-color: #3b82f6;
+}
+
+/* Button (global) */
 button {
-  padding: 10px 16px;
-  margin-top: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  width: 280px;
   border: none;
   border-radius: 10px;
-  background: #22c55e;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: white;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 button:hover {
-  background: #16a34a;
+  transform: translateY(-1px);
+  opacity: 0.9;
 }
 
-/* Poll card */
+/* Poll Card */
 .poll {
-  background: #1e293b;
-  margin: 15px auto;
-  padding: 15px;
-  width: 320px;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  background: #111827;
+  margin: 20px auto;
+  padding: 16px;
+  width: 340px;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
   text-align: left;
+  border: 1px solid #1f2937;
 }
 
-/* Poll question */
+/* Question */
 .poll h3 {
+  color: #60a5fa;
   margin-bottom: 10px;
-  color: #38bdf8;
 }
 
-/* Vote button inside poll */
+/* Option button override inside poll */
 .poll button {
-  background: #3b82f6;
-  margin-top: 5px;
   width: 100%;
+  margin-top: 8px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  text-align: left;
+  padding: 10px;
 }
 
 .poll button:hover {
-  background: #2563eb;
+  background: #374151;
 }
 
-/* Percentage text */
-.poll p {
-  margin: 5px 0;
-  font-size: 14px;
-  color: #e2e8f0;
+/* Empty state */
+.empty {
+  background: #111827;
+  padding: 20px;
+  border-radius: 12px;
+  width: 300px;
+  margin: 20px auto;
+  opacity: 0.7;
+  border: 1px dashed #374151;
 }

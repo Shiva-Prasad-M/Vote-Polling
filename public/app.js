@@ -1,115 +1,87 @@
-async function createPoll() {
-  const question =
-    document.getElementById("question").value;
+async function loadPolls() {
+  const res = await fetch("/api/polls");
+  const polls = await res.json();
 
-  const options = [
-    document.getElementById("option1").value,
-    document.getElementById("option2").value,
-    document.getElementById("option3").value
-  ].filter(Boolean);
+  const container = document.getElementById("polls");
+  container.innerHTML = "";
+
+  if (!polls || polls.length === 0) {
+    container.innerHTML = `
+      <div class="empty">
+        No polls created yet
+      </div>
+    `;
+    return;
+  }
+
+  polls.forEach(poll => {
+    const div = document.createElement("div");
+    div.className = "poll";
+
+    let html = `<h3>${poll.question}</h3>`;
+
+    poll.options.forEach((opt, index) => {
+      html += `
+        <button onclick="vote(${poll.id}, ${index})">
+          ${opt.text} (${opt.votes})
+        </button>
+      `;
+    });
+
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+/* ---------------- CREATE POLL ---------------- */
+async function createPoll() {
+  const question = document.getElementById("question").value.trim();
+  const optionsInput = document.getElementById("options").value;
+
+  if (!question) {
+    alert("Please enter a question");
+    return;
+  }
+
+  const options = optionsInput
+    .split(",")
+    .map(o => o.trim())
+    .filter(o => o);
+
+  if (options.length < 2) {
+    alert("Please enter at least 2 options");
+    return;
+  }
 
   await fetch("/api/polls", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      question,
-      options
-    })
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, options })
   });
+
+  document.getElementById("question").value = "";
+  document.getElementById("options").value = "";
 
   loadPolls();
 }
 
+/* ---------------- VOTE ---------------- */
 async function vote(id, optionIndex) {
-  await fetch(`/api/polls/${id}/vote`, {
+  const res = await fetch(`/api/polls/${id}/vote`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      optionIndex
-    })
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ optionIndex })
   });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    alert(data.message);
+    return;
+  }
 
   loadPolls();
 }
 
-async function loadPolls() {
-  const response =
-    await fetch("/api/polls");
-
-  const polls =
-    await response.json();
-
-  const container =
-    document.getElementById("polls");
-
-  container.innerHTML = "";
-container.innerHTML = "";
-
-if (polls.length === 0) {
-  container.innerHTML = `
-    <div style="
-      padding: 20px;
-      background: #1e293b;
-      border-radius: 10px;
-      color: #94a3b8;
-      width: 300px;
-      margin: 20px auto;
-    ">
-      No polls created yet
-    </div>
-  `;
-  return;
-}
-  polls.forEach(poll => {
-
-    const totalVotes =
-      poll.options.reduce(
-        (sum, option) =>
-          sum + option.votes,
-        0
-      );
-
-    let html =
-      `<div class="poll">
-        <h3>${poll.question}</h3>`;
-
-    poll.options.forEach(
-      (option, index) => {
-
-        const percentage =
-          totalVotes === 0
-            ? 0
-            : (
-                option.votes /
-                totalVotes *
-                100
-              ).toFixed(2);
-
-        html += `
-          <p>
-            ${option.text}
-            -
-            ${option.votes} votes
-            -
-            ${percentage}%
-          </p>
-
-          <button
-            onclick="vote(${poll.id}, ${index})">
-            Vote
-          </button>
-        `;
-      }
-    );
-
-    html += "</div>";
-
-    container.innerHTML += html;
-  });
-}
-
+/* Initial load */
 loadPolls();
